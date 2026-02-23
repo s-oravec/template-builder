@@ -1,3 +1,83 @@
+/* ── Theme Variables ────────────────────────────────────── */
+
+:root {
+  --bg-app: #f8f9fc;
+  --bg-surface: #fff;
+  --bg-surface-hover: #f8f9fc;
+  --bg-muted: #eef0f4;
+  --bg-inset: #f9fafb;
+
+  --border: #e8eaf0;
+  --border-muted: #f1f5f9;
+
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+
+  --accent: #6366f1;
+  --accent-muted: #a5b4fc;
+  --accent-bg: rgba(99, 102, 241, 0.04);
+  --accent-bg-strong: rgba(99, 102, 241, 0.12);
+  --accent-text-on-bg: #6366f1;
+
+  --error: #ef4444;
+  --error-bg: #fef2f2;
+  --error-border: #fecaca;
+
+  --remove-color: #ef4444;
+  --remove-bg: #fef2f2;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  --toggle-bg: #eef0f4;
+  --toggle-active-bg: #fff;
+  --toggle-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  --monaco-theme: vs;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0f1117;
+  --bg-surface: #1a1d27;
+  --bg-surface-hover: #1e2130;
+  --bg-muted: #252836;
+  --bg-inset: #151821;
+
+  --border: #2a2d3a;
+  --border-muted: #22252f;
+
+  --text-primary: #e4e5e9;
+  --text-secondary: #9599a6;
+  --text-muted: #5f6370;
+
+  --accent: #818cf8;
+  --accent-muted: #6366f1;
+  --accent-bg: rgba(129, 140, 248, 0.08);
+  --accent-bg-strong: rgba(129, 140, 248, 0.18);
+  --accent-text-on-bg: #a5b4fc;
+
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.1);
+  --error-border: rgba(248, 113, 113, 0.2);
+
+  --remove-color: #f87171;
+  --remove-bg: rgba(248, 113, 113, 0.1);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.4);
+
+  --toggle-bg: #252836;
+  --toggle-active-bg: #2f3344;
+  --toggle-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+
+  --monaco-theme: vs-dark;
+
+  color-scheme: dark;
+}
+
 /* ── Reset & Base ───────────────────────────────────────── */
 
 *,
@@ -11,8 +91,8 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  color: #1a1a2e;
-  background: #f8f9fc;
+  color: var(--text-primary);
+  background: var(--bg-app);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -31,28 +111,27 @@ body {
   gap: 12px;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #e8eaf0;
+  border-bottom: 1px solid var(--border);
 }
 
 .app-title {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.3px;
-  color: #1a1a2e;
+  color: var(--text-primary);
 }
 
-/* ── View Toggle ───────────────────────────────────────── */
+/* ── Segmented Toggle (shared) ─────────────────────────── */
 
-.view-toggle {
+.seg-toggle {
   display: flex;
   gap: 2px;
-  margin-left: auto;
-  background: #eef0f4;
+  background: var(--toggle-bg);
   border-radius: 8px;
   padding: 3px;
 }
 
-.view-toggle button {
+.seg-toggle button {
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -60,19 +139,33 @@ body {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #6b7280;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.view-toggle button:hover {
-  color: #1a1a2e;
+.seg-toggle button:hover {
+  color: var(--text-primary);
 }
 
-.view-toggle button.active {
-  background: #fff;
-  color: #1a1a2e;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+.seg-toggle button.active {
+  background: var(--toggle-active-bg);
+  color: var(--text-primary);
+  box-shadow: var(--toggle-active-shadow);
+}
+
+/* ── View toggle specific ──────────────────────────────── */
+
+.view-toggle {
+  margin-left: auto;
+}
+
+/* ── Theme toggle specific ─────────────────────────────── */
+
+.theme-toggle button {
+  font-size: 15px;
+  padding: 4px 10px;
+  line-height: 1;
 }
 
 /* ── Main Panels ───────────────────────────────────────── */
@@ -92,18 +185,18 @@ body {
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
 /* ── Preview Card ──────────────────────────────────────── */
 
 .preview-card {
-  background: #fff;
-  border: 1px solid #e8eaf0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 28px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ── Details / Toggles ─────────────────────────────────── */
@@ -116,7 +209,7 @@ body {
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 8px 0;
   user-select: none;
@@ -135,7 +228,7 @@ body {
   display: inline-block;
   font-size: 16px;
   font-weight: 600;
-  color: #9ca3af;
+  color: var(--text-muted);
   transition: transform 0.15s ease;
   width: 12px;
 }
@@ -145,15 +238,15 @@ body {
 }
 
 .editor-toggle summary:hover {
-  color: #1a1a2e;
+  color: var(--text-primary);
 }
 
 .editor-body {
   margin-top: 8px;
-  border: 1px solid #e8eaf0;
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--bg-surface);
 }
 
 .editor-toolbar {
@@ -161,25 +254,25 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: #f8f9fc;
-  border-bottom: 1px solid #e8eaf0;
+  background: var(--bg-muted);
+  border-bottom: 1px solid var(--border);
 }
 
 .editor-badge {
   font-size: 11px;
   font-weight: 500;
-  color: #9ca3af;
+  color: var(--text-muted);
   padding: 2px 8px;
-  background: #eef0f4;
+  background: var(--bg-app);
   border-radius: 4px;
 }
 
 .editor-error {
   font-size: 12px;
-  color: #ef4444;
+  color: var(--error);
   padding: 6px 12px;
-  background: #fef2f2;
-  border-bottom: 1px solid #fecaca;
+  background: var(--error-bg);
+  border-bottom: 1px solid var(--error-border);
 }
 
 /* ── Format Switch ─────────────────────────────────────── */
@@ -187,7 +280,7 @@ body {
 .format-switch {
   display: inline-flex;
   gap: 1px;
-  background: #e8eaf0;
+  background: var(--border);
   border-radius: 5px;
   padding: 2px;
 }
@@ -200,17 +293,17 @@ body {
   border: none;
   border-radius: 3px;
   background: transparent;
-  color: #9ca3af;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.12s ease;
 }
 
 .format-switch button:hover {
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .format-switch button.active {
-  background: #fff;
-  color: #1a1a2e;
+  background: var(--toggle-active-bg);
+  color: var(--text-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }

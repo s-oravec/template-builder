@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import YAML from 'yaml'
 import {
@@ -16,6 +16,7 @@ const registry = createWidgetRegistry()
 registerDefaults(registry)
 
 type Format = 'json' | 'yaml'
+type Theme = 'light' | 'dark' | 'system'
 
 function serialize(value: unknown, format: Format): string {
   return format === 'yaml' ? YAML.stringify(value) : JSON.stringify(value, null, 2)
@@ -24,6 +25,39 @@ function serialize(value: unknown, format: Format): string {
 function deserialize(text: string, format: Format): unknown {
   return format === 'yaml' ? YAML.parse(text) : JSON.parse(text)
 }
+
+function getResolvedTheme(theme: Theme): 'light' | 'dark' {
+  if (theme !== 'system') return theme
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function useTheme() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = localStorage.getItem('tb-theme') as Theme | null
+    return stored ?? 'system'
+  })
+  const [resolved, setResolved] = useState<'light' | 'dark'>(() => getResolvedTheme(theme))
+
+  useEffect(() => {
+    localStorage.setItem('tb-theme', theme)
+    const update = () => setResolved(getResolvedTheme(theme))
+    update()
+
+    if (theme === 'system') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)')
+      mq.addEventListener('change', update)
+      return () => mq.removeEventListener('change', update)
+    }
+  }, [theme])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolved)
+  }, [resolved])
+
+  return { theme, resolved, setTheme }
+}
+
+const themeIcons: Record<Theme, string> = { light: '\u2600', dark: '\u263E', system: '\u25D1' }
 
 function FormatSwitch({ value, onChange }: { value: Format; onChange: (f: Format) => void }) {
   return (
@@ -39,6 +73,7 @@ function FormatSwitch({ value, onChange }: { value: Format; onChange: (f: Format
 }
 
 export default function App() {
+  const { theme, resolved, setTheme } = useTheme()
   const [template, setTemplate] = useState<Template>(sampleTemplate)
   const [data, setData] = useState<Record<string, unknown>>(initialSampleData)
   const [dataError, setDataError] = useState<string | null>(null)
@@ -46,6 +81,8 @@ export default function App() {
   const [dataFormat, setDataFormat] = useState<Format>('yaml')
   const [templateFormat, setTemplateFormat] = useState<Format>('yaml')
   const dataEditorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const monacoTheme = resolved === 'dark' ? 'vs-dark' : 'vs'
 
   const handleDataChange = useCallback((value: string | undefined) => {
     if (!value) return
@@ -65,7 +102,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1 className="app-title">Template Builder</h1>
-        <div className="view-toggle">
+        <div className="seg-toggle view-toggle">
           <button className={view === 'builder' ? 'active' : ''} onClick={() => setView('builder')}>
             Builder
           </button>
@@ -75,6 +112,13 @@ export default function App() {
           <button className={view === 'preview' ? 'active' : ''} onClick={() => setView('preview')}>
             Preview
           </button>
+        </div>
+        <div className="seg-toggle theme-toggle">
+          {(['light', 'system', 'dark'] as const).map((t) => (
+            <button key={t} className={theme === t ? 'active' : ''} onClick={() => setTheme(t)}>
+              {themeIcons[t]}
+            </button>
+          ))}
         </div>
       </header>
 
@@ -111,6 +155,7 @@ export default function App() {
           <Editor
             key={`data-${dataFormat}`}
             height="400px"
+            theme={monacoTheme}
             defaultLanguage={dataFormat === 'yaml' ? 'yaml' : 'json'}
             defaultValue={serialize(data, dataFormat)}
             onChange={handleDataChange}
@@ -136,6 +181,7 @@ export default function App() {
           </div>
           <Editor
             height="400px"
+            theme={monacoTheme}
             language={templateFormat === 'yaml' ? 'yaml' : 'json'}
             value={serialize(template, templateFormat)}
             options={{
