@@ -1,43 +1,8 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { LayoutNode, Template } from './types'
 
 export function useTemplateState(initial: Template, onChange: (t: Template) => void) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-
-  const pastRef = useRef<Template[]>([])
-  const futureRef = useRef<Template[]>([])
-  const undoingRef = useRef(false)
-
-  const push = useCallback(
-    (next: Template) => {
-      if (undoingRef.current) {
-        undoingRef.current = false
-      } else {
-        pastRef.current = [...pastRef.current, initial]
-        futureRef.current = []
-      }
-      onChange(next)
-    },
-    [initial, onChange]
-  )
-
-  const undo = useCallback(() => {
-    if (pastRef.current.length === 0) return
-    const prev = pastRef.current[pastRef.current.length - 1]
-    pastRef.current = pastRef.current.slice(0, -1)
-    futureRef.current = [...futureRef.current, initial]
-    undoingRef.current = true
-    onChange(prev)
-  }, [initial, onChange])
-
-  const redo = useCallback(() => {
-    if (futureRef.current.length === 0) return
-    const next = futureRef.current[futureRef.current.length - 1]
-    futureRef.current = futureRef.current.slice(0, -1)
-    pastRef.current = [...pastRef.current, initial]
-    undoingRef.current = true
-    onChange(next)
-  }, [initial, onChange])
 
   const findNode = useCallback(
     (nodeId: string, root: LayoutNode): LayoutNode | null => {
@@ -60,9 +25,9 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
         }
         return node
       }
-      push({ ...initial, root: walk(initial.root) })
+      onChange({ ...initial, root: walk(initial.root) })
     },
-    [initial, push]
+    [initial, onChange]
   )
 
   const removeNode = useCallback(
@@ -76,10 +41,10 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
         }
         return node
       }
-      push({ ...initial, root: walk(initial.root) })
+      onChange({ ...initial, root: walk(initial.root) })
       if (selectedNodeId === nodeId) setSelectedNodeId(null)
     },
-    [initial, push, selectedNodeId]
+    [initial, onChange, selectedNodeId]
   )
 
   const addChild = useCallback(
@@ -138,15 +103,12 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
         return node
       }
 
-      push({ ...initial, root: insertWalk(removedRoot) })
+      onChange({ ...initial, root: insertWalk(removedRoot) })
     },
-    [initial, push, findNode]
+    [initial, onChange, findNode]
   )
 
   const selectedNode = selectedNodeId ? findNode(selectedNodeId, initial.root) : null
-
-  const canUndo = pastRef.current.length > 0
-  const canRedo = futureRef.current.length > 0
 
   return {
     selectedNodeId,
@@ -156,9 +118,5 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
     removeNode,
     addChild,
     moveNode,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
   }
 }

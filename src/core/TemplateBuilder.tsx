@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle } from 'react'
+import { useEffect } from 'react'
 import type { Template } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { useTemplateState } from './useTemplateState'
@@ -8,18 +8,13 @@ import { DragDropProvider } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/dom/sortable'
 import './template-builder.css'
 
-export interface TemplateBuilderHandle {
-  undo: () => void
-  redo: () => void
-  canUndo: boolean
-  canRedo: boolean
-}
-
 interface TemplateBuilderProps {
   template: Template
   onChange: (template: Template) => void
   registry: WidgetRegistry
   sampleData?: Record<string, unknown>
+  onUndo?: () => void
+  onRedo?: () => void
 }
 
 function extractPropertyPaths(obj: Record<string, unknown>, prefix = ''): string[] {
@@ -34,8 +29,7 @@ function extractPropertyPaths(obj: Record<string, unknown>, prefix = ''): string
   return paths
 }
 
-export const TemplateBuilder = forwardRef<TemplateBuilderHandle, TemplateBuilderProps>(
-  function TemplateBuilder({ template, onChange, registry, sampleData }, ref) {
+export function TemplateBuilder({ template, onChange, registry, sampleData, onUndo, onRedo }: TemplateBuilderProps) {
   const {
     selectedNodeId,
     selectedNode,
@@ -44,28 +38,23 @@ export const TemplateBuilder = forwardRef<TemplateBuilderHandle, TemplateBuilder
     removeNode,
     addChild,
     moveNode,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
   } = useTemplateState(template, onChange)
 
-  useImperativeHandle(ref, () => ({ undo, redo, canUndo, canRedo }), [undo, redo, canUndo, canRedo])
-
   useEffect(() => {
+    if (!onUndo && !onRedo) return
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault()
-        undo()
+        onUndo?.()
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) {
         e.preventDefault()
-        redo()
+        onRedo?.()
       }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [undo, redo])
+  }, [onUndo, onRedo])
 
   const availableProperties = sampleData ? extractPropertyPaths(sampleData) : undefined
 
@@ -112,4 +101,4 @@ export const TemplateBuilder = forwardRef<TemplateBuilderHandle, TemplateBuilder
       )}
     </div>
   )
-})
+}

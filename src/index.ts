@@ -20,7 +20,9 @@ export { pillsWidget } from './widgets/pills'
 export { tableWidget } from './widgets/table'
 export { registerDefaults } from './widgets/defaults'
 
-// Components — will be added in later tasks
+// Hooks
+export { useUndoRedo } from './core/useUndoRedo'
+
+// Components
 export { PageRenderer } from './core/PageRenderer'
 export { TemplateBuilder } from './core/TemplateBuilder'
-export type { TemplateBuilderHandle } from './core/TemplateBuilder'

@@ -6,8 +6,8 @@ import {
   PageRenderer,
   createWidgetRegistry,
   registerDefaults,
+  useUndoRedo,
 } from '@template-builder/index'
-import type { TemplateBuilderHandle } from '@template-builder/core/TemplateBuilder'
 import type { Template } from '@template-builder/core/types'
 import { sampleData as initialSampleData } from './sampleData'
 import { sampleTemplate } from './sampleTemplates'
@@ -75,8 +75,14 @@ function FormatSwitch({ value, onChange }: { value: Format; onChange: (f: Format
 
 export default function App() {
   const { theme, resolved, setTheme } = useTheme()
-  const builderRef = useRef<TemplateBuilderHandle>(null)
-  const [template, setTemplate] = useState<Template>(sampleTemplate)
+  const {
+    value: template,
+    set: setTemplate,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useUndoRedo<Template>(sampleTemplate)
   const [data, setData] = useState<Record<string, unknown>>(initialSampleData)
   const [dataError, setDataError] = useState<string | null>(null)
   const [view, setView] = useState<'split' | 'builder' | 'preview'>('split')
@@ -106,15 +112,15 @@ export default function App() {
         <h1 className="app-title">Template Builder</h1>
         <div className="undo-redo">
           <button
-            disabled={!builderRef.current?.canUndo}
-            onClick={() => builderRef.current?.undo()}
+            disabled={!canUndo}
+            onClick={undo}
             title="Undo (Ctrl+Z)"
           >
             &#x21A9;
           </button>
           <button
-            disabled={!builderRef.current?.canRedo}
-            onClick={() => builderRef.current?.redo()}
+            disabled={!canRedo}
+            onClick={redo}
             title="Redo (Ctrl+Shift+Z)"
           >
             &#x21AA;
@@ -145,11 +151,12 @@ export default function App() {
           <div className="panel">
             <div className="panel-label">Builder</div>
             <TemplateBuilder
-              ref={builderRef}
               template={template}
               onChange={setTemplate}
               registry={registry}
               sampleData={data}
+              onUndo={undo}
+              onRedo={redo}
             />
           </div>
         )}
