@@ -40,6 +40,7 @@ export default defineConfig(({ command }) => {
       copyPublicDir: false,
     },
     test: {
+      root: '.',
       globals: true,
       environment: 'jsdom',
       setupFiles: ['./src/test-setup.ts'],
