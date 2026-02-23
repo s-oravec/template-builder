@@ -1,80 +1,25 @@
-/* ── Theme Variables ────────────────────────────────────── */
+/* ── Design Tokens ──────────────────────────────────────── */
+/* 7 tokens define the entire theme.                        */
 
 :root {
-  --bg-app: #f8f9fc;
-  --bg-surface: #fff;
-  --bg-surface-hover: #f8f9fc;
-  --bg-muted: #eef0f4;
-  --bg-inset: #f9fafb;
-
-  --border: #e8eaf0;
-  --border-muted: #f1f5f9;
-
-  --text-primary: #1a1a2e;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
-
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --text: #1a1a2e;
+  --dim: #9ca3af;
+  --border: #e2e4eb;
   --accent: #6366f1;
-  --accent-muted: #a5b4fc;
-  --accent-bg: rgba(99, 102, 241, 0.04);
-  --accent-bg-strong: rgba(99, 102, 241, 0.12);
-  --accent-text-on-bg: #6366f1;
-
-  --error: #ef4444;
-  --error-bg: #fef2f2;
-  --error-border: #fecaca;
-
-  --remove-color: #ef4444;
-  --remove-bg: #fef2f2;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
-
-  --toggle-bg: #eef0f4;
-  --toggle-active-bg: #fff;
-  --toggle-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-
-  --monaco-theme: vs;
-
+  --danger: #ef4444;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg-app: #0f1117;
-  --bg-surface: #1a1d27;
-  --bg-surface-hover: #1e2130;
-  --bg-muted: #252836;
-  --bg-inset: #151821;
-
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --text: #e4e5e9;
+  --dim: #5f6370;
   --border: #2a2d3a;
-  --border-muted: #22252f;
-
-  --text-primary: #e4e5e9;
-  --text-secondary: #9599a6;
-  --text-muted: #5f6370;
-
   --accent: #818cf8;
-  --accent-muted: #6366f1;
-  --accent-bg: rgba(129, 140, 248, 0.08);
-  --accent-bg-strong: rgba(129, 140, 248, 0.18);
-  --accent-text-on-bg: #a5b4fc;
-
-  --error: #f87171;
-  --error-bg: rgba(248, 113, 113, 0.1);
-  --error-border: rgba(248, 113, 113, 0.2);
-
-  --remove-color: #f87171;
-  --remove-bg: rgba(248, 113, 113, 0.1);
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.4);
-
-  --toggle-bg: #252836;
-  --toggle-active-bg: #2f3344;
-  --toggle-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-
-  --monaco-theme: vs-dark;
-
+  --danger: #f87171;
   color-scheme: dark;
 }
 
@@ -91,10 +36,9 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--text-primary);
-  background: var(--bg-app);
+  color: var(--text);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── App Shell ─────────────────────────────────────────── */
@@ -118,7 +62,6 @@ body {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.3px;
-  color: var(--text-primary);
 }
 
 /* ── Segmented Toggle (shared) ─────────────────────────── */
@@ -126,7 +69,7 @@ body {
 .seg-toggle {
   display: flex;
   gap: 2px;
-  background: var(--toggle-bg);
+  background: color-mix(in srgb, var(--dim) 15%, var(--bg));
   border-radius: 8px;
   padding: 3px;
 }
@@ -139,28 +82,22 @@ body {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--dim);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .seg-toggle button:hover {
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 .seg-toggle button.active {
-  background: var(--toggle-active-bg);
-  color: var(--text-primary);
-  box-shadow: var(--toggle-active-shadow);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
-/* ── View toggle specific ──────────────────────────────── */
-
-.view-toggle {
-  margin-left: auto;
-}
-
-/* ── Theme toggle specific ─────────────────────────────── */
+.view-toggle { margin-left: auto; }
 
 .theme-toggle button {
   font-size: 15px;
@@ -185,21 +122,21 @@ body {
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--dim);
   margin-bottom: 12px;
 }
 
 /* ── Preview Card ──────────────────────────────────────── */
 
 .preview-card {
-  background: var(--bg-surface);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 28px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 4%, transparent);
 }
 
-/* ── Details / Toggles ─────────────────────────────────── */
+/* ── Editor Toggles ────────────────────────────────────── */
 
 .editor-toggle {
   margin-top: 16px;
@@ -209,7 +146,7 @@ body {
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--dim);
   cursor: pointer;
   padding: 8px 0;
   user-select: none;
@@ -219,34 +156,26 @@ body {
   gap: 6px;
 }
 
-.editor-toggle summary::-webkit-details-marker {
-  display: none;
-}
+.editor-toggle summary::-webkit-details-marker { display: none; }
 
 .editor-toggle summary::before {
-  content: '›';
-  display: inline-block;
+  content: '\203A';
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--dim);
   transition: transform 0.15s ease;
   width: 12px;
 }
 
-.editor-toggle[open] summary::before {
-  transform: rotate(90deg);
-}
-
-.editor-toggle summary:hover {
-  color: var(--text-primary);
-}
+.editor-toggle[open] summary::before { transform: rotate(90deg); }
+.editor-toggle summary:hover { color: var(--text); }
 
 .editor-body {
   margin-top: 8px;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--surface);
 }
 
 .editor-toolbar {
@@ -254,25 +183,25 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: var(--bg-muted);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
 .editor-badge {
   font-size: 11px;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--dim);
   padding: 2px 8px;
-  background: var(--bg-app);
+  background: color-mix(in srgb, var(--dim) 10%, var(--bg));
   border-radius: 4px;
 }
 
 .editor-error {
   font-size: 12px;
-  color: var(--error);
+  color: var(--danger);
   padding: 6px 12px;
-  background: var(--error-bg);
-  border-bottom: 1px solid var(--error-border);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 /* ── Format Switch ─────────────────────────────────────── */
@@ -293,17 +222,14 @@ body {
   border: none;
   border-radius: 3px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--dim);
   cursor: pointer;
   transition: all 0.12s ease;
 }
 
-.format-switch button:hover {
-  color: var(--text-secondary);
-}
+.format-switch button:hover { color: var(--text); }
 
 .format-switch button.active {
-  background: var(--toggle-active-bg);
-  color: var(--text-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  background: var(--surface);
+  color: var(--text);
 }
