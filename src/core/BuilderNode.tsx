@@ -1,6 +1,7 @@
 import type { LayoutNode } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { resolveBinding } from './resolveBinding'
+import { useSortable } from '@dnd-kit/react/sortable'
 
 interface BuilderNodeProps {
   node: LayoutNode
@@ -12,6 +13,30 @@ interface BuilderNodeProps {
   onRemove: (id: string) => void
   onUpdateSpan: (id: string, span: number) => void
   depth?: number
+}
+
+function SortableBuilderItem({
+  node,
+  index,
+  parentId,
+  children,
+}: {
+  node: LayoutNode
+  index: number
+  parentId: string
+  children: React.ReactNode
+}) {
+  const { ref, isDragging } = useSortable({
+    id: node.id,
+    index,
+    group: parentId,
+  })
+
+  return (
+    <div ref={ref} style={{ opacity: isDragging ? 0.5 : 1 }}>
+      {children}
+    </div>
+  )
 }
 
 let nextId = 1
@@ -122,19 +147,20 @@ export function BuilderNode({
             : { display: 'flex', flexDirection: 'column', gap: '8px' }
         }
       >
-        {(node.children ?? []).map((child) => (
-          <BuilderNode
-            key={child.id}
-            node={child}
-            registry={registry}
-            sampleData={sampleData}
-            selectedNodeId={selectedNodeId}
-            onSelect={onSelect}
-            onAddChild={onAddChild}
-            onRemove={onRemove}
-            onUpdateSpan={onUpdateSpan}
-            depth={depth + 1}
-          />
+        {(node.children ?? []).map((child, index) => (
+          <SortableBuilderItem key={child.id} node={child} index={index} parentId={node.id}>
+            <BuilderNode
+              node={child}
+              registry={registry}
+              sampleData={sampleData}
+              selectedNodeId={selectedNodeId}
+              onSelect={onSelect}
+              onAddChild={onAddChild}
+              onRemove={onRemove}
+              onUpdateSpan={onUpdateSpan}
+              depth={depth + 1}
+            />
+          </SortableBuilderItem>
         ))}
       </div>
 

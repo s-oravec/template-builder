@@ -3,6 +3,8 @@ import type { WidgetRegistry } from './WidgetRegistry'
 import { useTemplateState } from './useTemplateState'
 import { BuilderNode } from './BuilderNode'
 import { WidgetSettingsPanel } from './WidgetSettingsPanel'
+import { DragDropProvider } from '@dnd-kit/react'
+import { isSortable } from '@dnd-kit/dom/sortable'
 import './template-builder.css'
 
 interface TemplateBuilderProps {
@@ -32,24 +34,40 @@ export function TemplateBuilder({ template, onChange, registry, sampleData }: Te
     updateNode,
     removeNode,
     addChild,
+    moveNode,
   } = useTemplateState(template, onChange)
 
   const availableProperties = sampleData ? extractPropertyPaths(sampleData) : undefined
 
   return (
     <div className="tb-builder">
-      <div className="tb-builder-canvas">
-        <BuilderNode
-          node={template.root}
-          registry={registry}
-          sampleData={sampleData}
-          selectedNodeId={selectedNodeId}
-          onSelect={setSelectedNodeId}
-          onAddChild={(parentId, child) => addChild(parentId, child)}
-          onRemove={removeNode}
-          onUpdateSpan={(id, span) => updateNode(id, (n) => ({ ...n, span }))}
-        />
-      </div>
+      <DragDropProvider
+        onDragEnd={(event) => {
+          if (event.canceled) return
+          const { source, target } = event.operation
+          if (!source || !target) return
+          if (!isSortable(source) || !isSortable(target)) return
+
+          const sourceId = String(source.id)
+          const newParentId = String(target.sortable.group ?? target.id)
+          const newIndex = target.sortable.index
+
+          moveNode(sourceId, newParentId, newIndex)
+        }}
+      >
+        <div className="tb-builder-canvas">
+          <BuilderNode
+            node={template.root}
+            registry={registry}
+            sampleData={sampleData}
+            selectedNodeId={selectedNodeId}
+            onSelect={setSelectedNodeId}
+            onAddChild={(parentId, child) => addChild(parentId, child)}
+            onRemove={removeNode}
+            onUpdateSpan={(id, span) => updateNode(id, (n) => ({ ...n, span }))}
+          />
+        </div>
+      </DragDropProvider>
 
       {selectedNode && (
         <div className="tb-builder-sidebar">

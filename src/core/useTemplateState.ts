@@ -57,6 +57,42 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
     [updateNode]
   )
 
+  const moveNode = useCallback(
+    (nodeId: string, newParentId: string, newIndex: number) => {
+      let removedNode: LayoutNode | null = null
+
+      const removeWalk = (node: LayoutNode): LayoutNode => {
+        if (node.children) {
+          const child = node.children.find((c) => c.id === nodeId)
+          if (child) removedNode = child
+          return {
+            ...node,
+            children: node.children.filter((c) => c.id !== nodeId).map(removeWalk),
+          }
+        }
+        return node
+      }
+
+      const removedRoot = removeWalk(initial.root)
+      if (!removedNode) return
+
+      const insertWalk = (node: LayoutNode): LayoutNode => {
+        if (node.id === newParentId) {
+          const newChildren = [...(node.children ?? [])]
+          newChildren.splice(newIndex, 0, removedNode!)
+          return { ...node, children: newChildren }
+        }
+        if (node.children) {
+          return { ...node, children: node.children.map(insertWalk) }
+        }
+        return node
+      }
+
+      onChange({ ...initial, root: insertWalk(removedRoot) })
+    },
+    [initial, onChange]
+  )
+
   const selectedNode = selectedNodeId ? findNode(selectedNodeId, initial.root) : null
 
   return {
@@ -66,5 +102,6 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
     updateNode,
     removeNode,
     addChild,
+    moveNode,
   }
 }
