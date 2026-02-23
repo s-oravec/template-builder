@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { LayoutNode, Template, WidgetBinding } from './types'
+import type { LayoutNode, Template } from './types'
 
 describe('types', () => {
   it('can create a widget node', () => {
