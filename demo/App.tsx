@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import Editor from '@monaco-editor/react'
+import YAML from 'yaml'
 import {
   TemplateBuilder,
   PageRenderer,
@@ -6,60 +8,148 @@ import {
   registerDefaults,
 } from '@template-builder/index'
 import type { Template } from '@template-builder/core/types'
-import { sampleData } from './sampleData'
+import { sampleData as initialSampleData } from './sampleData'
 import { sampleTemplate } from './sampleTemplates'
+import './demo.css'
 
 const registry = createWidgetRegistry()
 registerDefaults(registry)
 
+type Format = 'json' | 'yaml'
+
+function serialize(value: unknown, format: Format): string {
+  return format === 'yaml' ? YAML.stringify(value) : JSON.stringify(value, null, 2)
+}
+
+function deserialize(text: string, format: Format): unknown {
+  return format === 'yaml' ? YAML.parse(text) : JSON.parse(text)
+}
+
+function FormatSwitch({ value, onChange }: { value: Format; onChange: (f: Format) => void }) {
+  return (
+    <span className="format-switch">
+      <button className={value === 'json' ? 'active' : ''} onClick={() => onChange('json')}>
+        JSON
+      </button>
+      <button className={value === 'yaml' ? 'active' : ''} onClick={() => onChange('yaml')}>
+        YAML
+      </button>
+    </span>
+  )
+}
+
 export default function App() {
   const [template, setTemplate] = useState<Template>(sampleTemplate)
+  const [data, setData] = useState<Record<string, unknown>>(initialSampleData)
+  const [dataError, setDataError] = useState<string | null>(null)
   const [view, setView] = useState<'split' | 'builder' | 'preview'>('split')
+  const [dataFormat, setDataFormat] = useState<Format>('yaml')
+  const [templateFormat, setTemplateFormat] = useState<Format>('yaml')
+  const dataEditorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleDataChange = useCallback((value: string | undefined) => {
+    if (!value) return
+    if (dataEditorTimerRef.current) clearTimeout(dataEditorTimerRef.current)
+    dataEditorTimerRef.current = setTimeout(() => {
+      try {
+        const parsed = deserialize(value, dataFormat)
+        setData(parsed as Record<string, unknown>)
+        setDataError(null)
+      } catch (e) {
+        setDataError((e as Error).message)
+      }
+    }, 400)
+  }, [dataFormat])
 
   return (
-    <div style={{ padding: '16px', maxWidth: '1400px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', alignItems: 'center' }}>
-        <h1 style={{ margin: 0, fontSize: '20px' }}>Template Builder</h1>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '4px' }}>
-          <button onClick={() => setView('builder')} style={{ fontWeight: view === 'builder' ? 'bold' : 'normal' }}>
+    <div className="app">
+      <header className="app-header">
+        <h1 className="app-title">Template Builder</h1>
+        <div className="view-toggle">
+          <button className={view === 'builder' ? 'active' : ''} onClick={() => setView('builder')}>
             Builder
           </button>
-          <button onClick={() => setView('split')} style={{ fontWeight: view === 'split' ? 'bold' : 'normal' }}>
+          <button className={view === 'split' ? 'active' : ''} onClick={() => setView('split')}>
             Split
           </button>
-          <button onClick={() => setView('preview')} style={{ fontWeight: view === 'preview' ? 'bold' : 'normal' }}>
+          <button className={view === 'preview' ? 'active' : ''} onClick={() => setView('preview')}>
             Preview
           </button>
         </div>
-      </div>
+      </header>
 
-      <div style={{ display: 'flex', gap: '24px' }}>
+      <div className="panels">
         {(view === 'split' || view === 'builder') && (
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: '14px', color: '#999', marginTop: 0 }}>BUILDER</h2>
+          <div className="panel">
+            <div className="panel-label">Builder</div>
             <TemplateBuilder
               template={template}
               onChange={setTemplate}
               registry={registry}
-              sampleData={sampleData}
+              sampleData={data}
             />
           </div>
         )}
         {(view === 'split' || view === 'preview') && (
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: '14px', color: '#999', marginTop: 0 }}>PREVIEW</h2>
-            <div style={{ border: '1px solid #e0e0e0', borderRadius: '8px', padding: '24px' }}>
-              <PageRenderer template={template} data={sampleData} registry={registry} />
+          <div className="panel">
+            <div className="panel-label">Preview</div>
+            <div className="preview-card">
+              <PageRenderer template={template} data={data} registry={registry} />
             </div>
           </div>
         )}
       </div>
 
-      <details style={{ marginTop: '24px' }}>
-        <summary style={{ cursor: 'pointer', color: '#999' }}>Template JSON</summary>
-        <pre style={{ fontSize: '11px', background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto' }}>
-          {JSON.stringify(template, null, 2)}
-        </pre>
+      <details className="editor-toggle">
+        <summary>Data</summary>
+        <div className="editor-body">
+          <div className="editor-toolbar">
+            <span className="editor-badge">editable</span>
+            <FormatSwitch value={dataFormat} onChange={setDataFormat} />
+          </div>
+          {dataError && <div className="editor-error">{dataError}</div>}
+          <Editor
+            key={`data-${dataFormat}`}
+            height="400px"
+            defaultLanguage={dataFormat === 'yaml' ? 'yaml' : 'json'}
+            defaultValue={serialize(data, dataFormat)}
+            onChange={handleDataChange}
+            options={{
+              minimap: { enabled: false },
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 13,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              padding: { top: 12 },
+            }}
+          />
+        </div>
+      </details>
+
+      <details className="editor-toggle">
+        <summary>Template</summary>
+        <div className="editor-body">
+          <div className="editor-toolbar">
+            <span className="editor-badge">read-only</span>
+            <FormatSwitch value={templateFormat} onChange={setTemplateFormat} />
+          </div>
+          <Editor
+            height="400px"
+            language={templateFormat === 'yaml' ? 'yaml' : 'json'}
+            value={serialize(template, templateFormat)}
+            options={{
+              readOnly: true,
+              minimap: { enabled: false },
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 13,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              padding: { top: 12 },
+            }}
+          />
+        </div>
       </details>
     </div>
   )
