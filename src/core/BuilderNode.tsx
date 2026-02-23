@@ -13,6 +13,8 @@ interface BuilderNodeProps {
   onAddChild: (parentId: string, child: LayoutNode) => void
   onRemove: (id: string) => void
   onUpdateSpan: (id: string, span: number) => void
+  draggingId?: string | null
+  insideDraggedNode?: boolean
   depth?: number
 }
 
@@ -22,6 +24,7 @@ function SortableBuilderItem({
   parentId,
   nodeType,
   acceptTypes,
+  disabled,
   children,
 }: {
   node: LayoutNode
@@ -29,6 +32,7 @@ function SortableBuilderItem({
   parentId: string
   nodeType: string
   acceptTypes: string[]
+  disabled?: boolean
   children: React.ReactNode
 }) {
   const { ref, isDragging, isDropTarget } = useSortable({
@@ -37,6 +41,8 @@ function SortableBuilderItem({
     group: parentId,
     type: nodeType,
     accept: acceptTypes,
+    disabled,
+    plugins: [],
   })
 
   return (
@@ -64,10 +70,14 @@ export function BuilderNode({
   onAddChild,
   onRemove,
   onUpdateSpan,
+  draggingId,
+  insideDraggedNode = false,
   depth = 0,
 }: BuilderNodeProps) {
   const isSelected = selectedNodeId === node.id
   const isRoot = depth === 0
+  const isThisNodeDragged = node.id === draggingId
+  const childrenDisabled = insideDraggedNode || isThisNodeDragged
 
   // Suppress unused variable warning — onUpdateSpan is part of the public API
   // and will be wired up in the drag-and-drop task (Task 12)
@@ -176,6 +186,7 @@ export function BuilderNode({
             parentId={node.id}
             nodeType={childNodeType}
             acceptTypes={childAcceptTypes}
+            disabled={childrenDisabled}
           >
             <BuilderNode
               node={child}
@@ -186,6 +197,8 @@ export function BuilderNode({
               onAddChild={onAddChild}
               onRemove={onRemove}
               onUpdateSpan={onUpdateSpan}
+              draggingId={draggingId}
+              insideDraggedNode={childrenDisabled}
               depth={depth + 1}
             />
           </SortableBuilderItem>

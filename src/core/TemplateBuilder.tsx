@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Template } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { useTemplateState } from './useTemplateState'
@@ -57,11 +57,16 @@ export function TemplateBuilder({ template, onChange, registry, sampleData, onUn
   }, [onUndo, onRedo])
 
   const availableProperties = sampleData ? extractPropertyPaths(sampleData) : undefined
+  const [draggingId, setDraggingId] = useState<string | null>(null)
 
   return (
     <div className="tb-builder">
       <DragDropProvider
+        onDragStart={(event) => {
+          setDraggingId(String(event.operation.source?.id ?? ''))
+        }}
         onDragEnd={(event) => {
+          setDraggingId(null)
           if (event.canceled) return
           const { source, target } = event.operation
           if (!source || !target) return
@@ -84,6 +89,7 @@ export function TemplateBuilder({ template, onChange, registry, sampleData, onUn
             onAddChild={(parentId, child) => addChild(parentId, child)}
             onRemove={removeNode}
             onUpdateSpan={(id, span) => updateNode(id, (n) => ({ ...n, span }))}
+            draggingId={draggingId}
           />
         </div>
       </DragDropProvider>
