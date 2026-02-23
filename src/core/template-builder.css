@@ -1,0 +1,166 @@
+.tb-builder {
+  display: flex;
+  gap: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+.tb-builder-canvas {
+  flex: 1;
+  min-width: 0;
+}
+
+.tb-builder-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  border-left: 1px solid #e0e0e0;
+  padding-left: 16px;
+}
+
+/* Containers */
+.tb-builder-container {
+  border: 1px dashed #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.tb-builder-container:hover {
+  border-color: #999;
+}
+
+.tb-builder-container.tb-selected {
+  border-color: #2196f3;
+  border-style: solid;
+}
+
+.tb-builder-container-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+/* Widgets */
+.tb-builder-widget {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 8px;
+  cursor: pointer;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tb-builder-widget:hover {
+  border-color: #999;
+}
+
+.tb-builder-widget.tb-selected {
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+}
+
+.tb-builder-widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.tb-builder-widget-type {
+  font-weight: 600;
+  color: #666;
+}
+
+.tb-builder-widget-binding {
+  color: #2196f3;
+  font-family: monospace;
+}
+
+.tb-builder-widget-preview {
+  margin-top: 4px;
+  padding: 4px;
+  background: #fafafa;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* Add buttons */
+.tb-builder-add-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.tb-builder-add-buttons button {
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+}
+
+.tb-builder-add-buttons button:hover {
+  border-color: #2196f3;
+  color: #2196f3;
+}
+
+/* Remove button */
+.tb-builder-btn-remove {
+  font-size: 11px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #ccc;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.tb-builder-btn-remove:hover {
+  color: #f44336;
+}
+
+/* Settings panel */
+.tb-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tb-settings-panel h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.tb-settings-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.tb-settings-panel input,
+.tb-settings-panel select,
+.tb-settings-panel textarea {
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+/* Pills in builder */
+.tb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
