@@ -1,3 +1,4 @@
+import { forwardRef, useEffect, useImperativeHandle } from 'react'
 import type { Template } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { useTemplateState } from './useTemplateState'
@@ -6,6 +7,13 @@ import { WidgetSettingsPanel } from './WidgetSettingsPanel'
 import { DragDropProvider } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/dom/sortable'
 import './template-builder.css'
+
+export interface TemplateBuilderHandle {
+  undo: () => void
+  redo: () => void
+  canUndo: boolean
+  canRedo: boolean
+}
 
 interface TemplateBuilderProps {
   template: Template
@@ -26,7 +34,8 @@ function extractPropertyPaths(obj: Record<string, unknown>, prefix = ''): string
   return paths
 }
 
-export function TemplateBuilder({ template, onChange, registry, sampleData }: TemplateBuilderProps) {
+export const TemplateBuilder = forwardRef<TemplateBuilderHandle, TemplateBuilderProps>(
+  function TemplateBuilder({ template, onChange, registry, sampleData }, ref) {
   const {
     selectedNodeId,
     selectedNode,
@@ -35,7 +44,28 @@ export function TemplateBuilder({ template, onChange, registry, sampleData }: Te
     removeNode,
     addChild,
     moveNode,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useTemplateState(template, onChange)
+
+  useImperativeHandle(ref, () => ({ undo, redo, canUndo, canRedo }), [undo, redo, canUndo, canRedo])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        undo()
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) {
+        e.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [undo, redo])
 
   const availableProperties = sampleData ? extractPropertyPaths(sampleData) : undefined
 
@@ -76,9 +106,10 @@ export function TemplateBuilder({ template, onChange, registry, sampleData }: Te
             registry={registry}
             availableProperties={availableProperties}
             onUpdate={updateNode}
+            onClose={() => setSelectedNodeId(null)}
           />
         </div>
       )}
     </div>
   )
-}
+})

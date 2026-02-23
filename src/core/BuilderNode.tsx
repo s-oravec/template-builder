@@ -128,7 +128,7 @@ export function BuilderNode({
     >
       <div className="tb-builder-container-header">
         <span>
-          {isHorizontal ? 'Row' : 'Section'}
+          {isHorizontal ? 'Row' : 'Column'}
           {node.span ? ` (${node.span}/12)` : ''}
         </span>
         {!isRoot && (

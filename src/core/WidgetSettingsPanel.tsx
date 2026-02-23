@@ -6,6 +6,7 @@ interface WidgetSettingsPanelProps {
   registry: WidgetRegistry
   availableProperties?: string[]
   onUpdate: (nodeId: string, updater: (n: LayoutNode) => LayoutNode) => void
+  onClose: () => void
 }
 
 export function WidgetSettingsPanel({
@@ -13,11 +14,15 @@ export function WidgetSettingsPanel({
   registry,
   availableProperties,
   onUpdate,
+  onClose,
 }: WidgetSettingsPanelProps) {
   if (node.type === 'container') {
     return (
       <div className="tb-settings-panel">
-        <h3>Container Settings</h3>
+        <div className="tb-settings-header">
+          <h3>Container Settings</h3>
+          <button className="tb-builder-btn-remove" onClick={onClose}>x</button>
+        </div>
         {node.span != null && (
           <label>
             Span (1-12)
@@ -44,7 +49,7 @@ export function WidgetSettingsPanel({
               }))
             }
           >
-            <option value="vertical">Vertical (Section)</option>
+            <option value="vertical">Vertical (Column)</option>
             <option value="horizontal">Horizontal (Row)</option>
           </select>
         </label>
@@ -60,7 +65,10 @@ export function WidgetSettingsPanel({
 
   return (
     <div className="tb-settings-panel">
-      <h3>{definition.name} Settings</h3>
+      <div className="tb-settings-header">
+        <h3>{definition.name} Settings</h3>
+        <button className="tb-builder-btn-remove" onClick={onClose}>x</button>
+      </div>
 
       {/* Binding mode */}
       <label>
@@ -80,6 +88,32 @@ export function WidgetSettingsPanel({
           <option value="property">Property</option>
         </select>
       </label>
+
+      {binding.mode === 'static' && (
+        <label>
+          Static Value
+          <textarea
+            rows={3}
+            value={
+              typeof binding.staticValue === 'string'
+                ? binding.staticValue
+                : JSON.stringify(binding.staticValue ?? '', null, 2)
+            }
+            onChange={(e) => {
+              let value: unknown = e.target.value
+              try {
+                value = JSON.parse(e.target.value)
+              } catch {
+                // keep as string
+              }
+              onUpdate(node.id, (n) => ({
+                ...n,
+                binding: { ...binding, staticValue: value },
+              }))
+            }}
+          />
+        </label>
+      )}
 
       {binding.mode === 'property' && (
         <label>

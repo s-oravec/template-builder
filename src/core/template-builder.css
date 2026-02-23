@@ -269,6 +269,12 @@
   gap: 14px;
 }
 
+.tb-settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .tb-settings-panel h3 {
   margin: 0;
   font-size: 15px;
