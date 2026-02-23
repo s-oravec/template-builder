@@ -26,8 +26,11 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "workspaces": [
+    "demo"
+  ],
   "scripts": {
-    "dev": "vite",
+    "dev": "npm -w demo run dev",
     "build": "tsc -p tsconfig.build.json --noEmit && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -56,9 +59,7 @@
     "@dnd-kit/abstract": "^0.3.2",
     "@dnd-kit/helpers": "^0.3.2",
     "@dnd-kit/react": "^0.3.2",
-    "@monaco-editor/react": "^4.7.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.0",
-    "yaml": "^2.8.2"
+    "remark-gfm": "^4.0.0"
   }
 }

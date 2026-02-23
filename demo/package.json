@@ -1,0 +1,12 @@
+{
+  "name": "@template-builder/demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "yaml": "^2.8.2"
+  }
+}
