@@ -2,6 +2,7 @@ import type { LayoutNode } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { resolveBinding } from './resolveBinding'
 import { useSortable } from '@dnd-kit/react/sortable'
+import { AddWidgetMenu } from './AddWidgetMenu'
 
 interface BuilderNodeProps {
   node: LayoutNode
@@ -19,21 +20,31 @@ function SortableBuilderItem({
   node,
   index,
   parentId,
+  nodeType,
+  acceptTypes,
   children,
 }: {
   node: LayoutNode
   index: number
   parentId: string
+  nodeType: string
+  acceptTypes: string[]
   children: React.ReactNode
 }) {
-  const { ref, isDragging } = useSortable({
+  const { ref, isDragging, isDropTarget } = useSortable({
     id: node.id,
     index,
     group: parentId,
+    type: nodeType,
+    accept: acceptTypes,
   })
 
   return (
-    <div ref={ref} style={{ opacity: isDragging ? 0.5 : 1 }}>
+    <div
+      ref={ref}
+      className={isDropTarget ? 'tb-drop-target' : undefined}
+      style={{ opacity: isDragging ? 0.5 : 1 }}
+    >
       {children}
     </div>
   )
@@ -147,8 +158,25 @@ export function BuilderNode({
             : { display: 'flex', flexDirection: 'column', gap: '8px' }
         }
       >
-        {(node.children ?? []).map((child, index) => (
-          <SortableBuilderItem key={child.id} node={child} index={index} parentId={node.id}>
+        {(node.children ?? []).map((child, index) => {
+          const childNodeType =
+            child.type === 'widget'
+              ? 'widget'
+              : child.direction === 'horizontal'
+                ? 'horizontal-container'
+                : 'vertical-container'
+          const childAcceptTypes = isHorizontal
+            ? ['vertical-container']
+            : ['widget', 'horizontal-container']
+          return (
+          <SortableBuilderItem
+            key={child.id}
+            node={child}
+            index={index}
+            parentId={node.id}
+            nodeType={childNodeType}
+            acceptTypes={childAcceptTypes}
+          >
             <BuilderNode
               node={child}
               registry={registry}
@@ -161,7 +189,8 @@ export function BuilderNode({
               depth={depth + 1}
             />
           </SortableBuilderItem>
-        ))}
+          )
+        })}
       </div>
 
       <div className="tb-builder-add-buttons">
@@ -195,23 +224,18 @@ export function BuilderNode({
             >
               + Row
             </button>
-            {registry.getAll().map((w) => (
-              <button
-                key={w.type}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onAddChild(node.id, {
-                    id: generateId(),
-                    type: 'widget',
-                    widgetType: w.type,
-                    binding: { ...w.defaultBinding },
-                    config: { ...w.defaultConfig },
-                  })
-                }}
-              >
-                + {w.name}
-              </button>
-            ))}
+            <AddWidgetMenu
+              widgets={registry.getAll()}
+              onSelect={(w) => {
+                onAddChild(node.id, {
+                  id: generateId(),
+                  type: 'widget',
+                  widgetType: w.type,
+                  binding: { ...w.defaultBinding },
+                  config: { ...w.defaultConfig },
+                })
+              }}
+            />
           </>
         )}
       </div>

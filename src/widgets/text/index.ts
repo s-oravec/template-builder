@@ -5,6 +5,7 @@ import { TextEditor } from './TextEditor'
 export const textWidget: WidgetDefinition = {
   type: 'text',
   name: 'Text',
+  category: 'Content',
   Renderer: TextRenderer,
   Editor: TextEditor,
   defaultConfig: { fontSize: 16, fontWeight: 'normal', color: '#000000', textAlign: 'left' },

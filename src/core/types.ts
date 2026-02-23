@@ -48,6 +48,7 @@ export interface WidgetEditorProps {
 export interface WidgetDefinition {
   type: string
   name: string
+  category?: string
   icon?: ComponentType
   Renderer: ComponentType<WidgetRendererProps>
   Editor: ComponentType<WidgetEditorProps>

@@ -116,7 +116,7 @@
   margin-top: 10px;
 }
 
-.tb-builder-add-buttons button {
+.tb-builder-add-buttons > button {
   font-family: inherit;
   font-size: 11px;
   font-weight: 500;
@@ -129,11 +129,115 @@
   transition: all 0.12s ease;
 }
 
-.tb-builder-add-buttons button:hover {
+.tb-builder-add-buttons > button:hover {
   border-color: var(--accent, #6366f1);
   border-style: solid;
   color: var(--accent, #6366f1);
   background: color-mix(in srgb, var(--accent, #6366f1) 4%, transparent);
+}
+
+/* ── Add Widget Menu ───────────────────────────────────── */
+
+.tb-add-menu {
+  position: relative;
+}
+
+.tb-add-menu-trigger {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border: 1px dashed var(--border, #e2e4eb);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim, #9ca3af);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.tb-add-menu-trigger:hover {
+  border-color: var(--accent, #6366f1);
+  border-style: solid;
+  color: var(--accent, #6366f1);
+  background: color-mix(in srgb, var(--accent, #6366f1) 4%, transparent);
+}
+
+.tb-add-menu-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  margin-top: 4px;
+  min-width: 180px;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--border, #e2e4eb);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--text, #1a1a2e) 10%, transparent);
+}
+
+.tb-add-menu-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--border, #e2e4eb);
+  background: transparent;
+  color: var(--text, #1a1a2e);
+  outline: none;
+}
+
+.tb-add-menu-search::placeholder {
+  color: var(--dim, #9ca3af);
+}
+
+.tb-add-menu-category {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--dim, #9ca3af);
+  padding: 8px 10px 4px;
+}
+
+.tb-add-menu-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text, #1a1a2e);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+
+.tb-add-menu-item:hover {
+  background: color-mix(in srgb, var(--accent, #6366f1) 8%, transparent);
+  color: var(--accent, #6366f1);
+}
+
+.tb-add-menu-empty {
+  font-size: 12px;
+  color: var(--dim, #9ca3af);
+  padding: 12px 10px;
+  text-align: center;
+}
+
+/* ── Drop Target Feedback ──────────────────────────────── */
+
+.tb-drop-target > .tb-builder-container,
+.tb-drop-target > .tb-builder-widget {
+  border: 2px solid var(--accent, #6366f1);
+  background: color-mix(in srgb, var(--accent, #6366f1) 8%, transparent);
 }
 
 /* ── Remove Button ─────────────────────────────────────── */

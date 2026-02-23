@@ -5,6 +5,7 @@ import { TableEditor } from './TableEditor'
 export const tableWidget: WidgetDefinition = {
   type: 'table',
   name: 'Table',
+  category: 'Data',
   Renderer: TableRenderer,
   Editor: TableEditor,
   defaultConfig: { columns: [] },

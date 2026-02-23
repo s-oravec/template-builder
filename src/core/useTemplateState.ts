@@ -59,6 +59,21 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
 
   const moveNode = useCallback(
     (nodeId: string, newParentId: string, newIndex: number) => {
+      // Safety-net: validate the move is structurally valid
+      const targetParent = findNode(newParentId, initial.root)
+      const movingNode = findNode(nodeId, initial.root)
+      if (!targetParent || !movingNode) return
+      if (targetParent.type === 'widget') return
+      if (targetParent.direction === 'horizontal') {
+        if (movingNode.type !== 'container' || movingNode.direction !== 'vertical') return
+      }
+      if (targetParent.direction === 'vertical') {
+        const isHorizontalContainer =
+          movingNode.type === 'container' && movingNode.direction === 'horizontal'
+        const isWidget = movingNode.type === 'widget'
+        if (!isHorizontalContainer && !isWidget) return
+      }
+
       let removedNode: LayoutNode | null = null
 
       const removeWalk = (node: LayoutNode): LayoutNode => {
@@ -90,7 +105,7 @@ export function useTemplateState(initial: Template, onChange: (t: Template) => v
 
       onChange({ ...initial, root: insertWalk(removedRoot) })
     },
-    [initial, onChange]
+    [initial, onChange, findNode]
   )
 
   const selectedNode = selectedNodeId ? findNode(selectedNodeId, initial.root) : null
