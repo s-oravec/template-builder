@@ -23,8 +23,12 @@ function serialize(value: unknown, format: Format): string {
   return format === 'yaml' ? YAML.stringify(value) : JSON.stringify(value, null, 2)
 }
 
-function deserialize(text: string, format: Format): unknown {
-  return format === 'yaml' ? YAML.parse(text) : JSON.parse(text)
+function smartParse(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return YAML.parse(text)
+  }
 }
 
 function getResolvedTheme(theme: Theme): 'light' | 'dark' {
@@ -97,14 +101,14 @@ export default function App() {
     if (dataEditorTimerRef.current) clearTimeout(dataEditorTimerRef.current)
     dataEditorTimerRef.current = setTimeout(() => {
       try {
-        const parsed = deserialize(value, dataFormat)
+        const parsed = smartParse(value)
         setData(parsed as Record<string, unknown>)
         setDataError(null)
       } catch (e) {
         setDataError((e as Error).message)
       }
     }, 400)
-  }, [dataFormat])
+  }, [])
 
   return (
     <div className="app">
