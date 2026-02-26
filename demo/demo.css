@@ -216,8 +216,7 @@ body {
   background: var(--bg);
 }
 
-.divider:hover,
-.divider.dragging {
+.divider:hover {
   background: color-mix(in srgb, var(--accent) 12%, var(--bg));
 }
 
