@@ -184,7 +184,7 @@ body {
 .editor-panel {
   display: flex;
   flex-direction: column;
-  width: 40%;
+  flex: 1;
   min-width: 0;
   border-left: 1px solid var(--border);
 }

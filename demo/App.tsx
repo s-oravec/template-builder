@@ -94,8 +94,36 @@ export default function App() {
   const [editorTab, setEditorTab] = useState<'data' | 'template'>('data')
   const [format, setFormat] = useState<Format>('yaml')
   const dataEditorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [splitRatio, setSplitRatio] = useState(0.6)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const draggingRef = useRef(false)
 
   const monacoTheme = resolved === 'dark' ? 'vs-dark' : 'vs'
+
+  const handleDividerMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault()
+    draggingRef.current = true
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+
+    const onMouseMove = (e: MouseEvent) => {
+      if (!bodyRef.current) return
+      const rect = bodyRef.current.getBoundingClientRect()
+      const ratio = (e.clientX - rect.left) / rect.width
+      setSplitRatio(Math.min(0.7, Math.max(0.3, ratio)))
+    }
+
+    const onMouseUp = () => {
+      draggingRef.current = false
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      document.removeEventListener('mousemove', onMouseMove)
+      document.removeEventListener('mouseup', onMouseUp)
+    }
+
+    document.addEventListener('mousemove', onMouseMove)
+    document.addEventListener('mouseup', onMouseUp)
+  }, [])
 
   const handleDataChange = useCallback((value: string | undefined) => {
     if (!value) return
@@ -158,8 +186,8 @@ export default function App() {
         </div>
       </header>
 
-      <div className="app-body">
-        <div className="panels">
+      <div className="app-body" ref={bodyRef}>
+        <div className="panels" style={showEditor ? { flex: `0 0 ${splitRatio * 100}%` } : undefined}>
           {(view === 'split' || view === 'builder') && (
             <div className="panel">
               <div className="panel-label">Builder</div>
@@ -185,7 +213,7 @@ export default function App() {
 
         {showEditor && (
           <>
-            <div className="divider">
+            <div className="divider" onMouseDown={handleDividerMouseDown}>
               <div className="divider-dots" />
             </div>
             <div className="editor-panel">
