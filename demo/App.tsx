@@ -98,7 +98,23 @@ export default function App() {
   const bodyRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
 
-  const monacoTheme = resolved === 'dark' ? 'vs-dark' : 'vs'
+  const monacoTheme = resolved === 'dark' ? 'tb-dark' : 'vs'
+
+  const handleEditorWillMount = useCallback((monaco: any) => {
+    monaco.editor.defineTheme('tb-dark', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': '#1a1d27',
+        'editor.foreground': '#e4e5e9',
+        'editor.lineHighlightBackground': '#2a2d3a',
+        'editor.selectionBackground': '#818cf840',
+        'editorLineNumber.foreground': '#5f6370',
+        'editorCursor.foreground': '#818cf8',
+      },
+    })
+  }, [])
 
   const handleDividerMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
@@ -189,7 +205,7 @@ export default function App() {
       <div className="app-body" ref={bodyRef}>
         <div className="panels" style={showEditor ? { flex: `0 0 ${splitRatio * 100}%` } : undefined}>
           {(view === 'split' || view === 'builder') && (
-            <div className="panel">
+            <div className="panel panel-builder">
               <div className="panel-label">Builder</div>
               <TemplateBuilder
                 template={template}
@@ -243,6 +259,7 @@ export default function App() {
                     key={`data-${format}`}
                     height="100%"
                     theme={monacoTheme}
+                    beforeMount={handleEditorWillMount}
                     defaultLanguage={format === 'yaml' ? 'yaml' : 'json'}
                     defaultValue={serialize(data, format)}
                     onChange={handleDataChange}
@@ -260,6 +277,7 @@ export default function App() {
                   <Editor
                     height="100%"
                     theme={monacoTheme}
+                    beforeMount={handleEditorWillMount}
                     language={format === 'yaml' ? 'yaml' : 'json'}
                     value={serialize(template, format)}
                     options={{

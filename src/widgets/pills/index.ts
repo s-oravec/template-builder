@@ -8,7 +8,7 @@ export const pillsWidget: WidgetDefinition = {
   category: 'Display',
   Renderer: PillsRenderer,
   Editor: PillsEditor,
-  defaultConfig: { background: '#e0e0e0', color: '#333333' },
+  defaultConfig: {},
   defaultBinding: { mode: 'static', staticValue: ['Tag 1', 'Tag 2'] },
 }
 

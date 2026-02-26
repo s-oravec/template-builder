@@ -14,8 +14,8 @@ export function PillsRenderer({ value, config }: WidgetRendererProps) {
             padding: '2px 10px',
             borderRadius: '12px',
             fontSize: '13px',
-            background: config.background ?? '#e0e0e0',
-            color: config.color ?? '#333',
+            background: config.background || undefined,
+            color: config.color || undefined,
           }}
         >
           {String(item)}

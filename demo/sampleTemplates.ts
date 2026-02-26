@@ -46,7 +46,7 @@ export const sampleTemplate: Template = {
                 type: 'widget',
                 widgetType: 'pills',
                 binding: { mode: 'property', propertyPath: 'tags' },
-                config: { background: '#e3f2fd', color: '#1565c0' },
+                config: {},
               },
             ],
           },
