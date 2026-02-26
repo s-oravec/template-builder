@@ -90,8 +90,9 @@ export default function App() {
   const [data, setData] = useState<Record<string, unknown>>(initialSampleData)
   const [dataError, setDataError] = useState<string | null>(null)
   const [view, setView] = useState<'split' | 'builder' | 'preview'>('split')
-  const [dataFormat, setDataFormat] = useState<Format>('yaml')
-  const [templateFormat, setTemplateFormat] = useState<Format>('yaml')
+  const [showEditor, setShowEditor] = useState(true)
+  const [editorTab, setEditorTab] = useState<'data' | 'template'>('data')
+  const [format, setFormat] = useState<Format>('yaml')
   const dataEditorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const monacoTheme = resolved === 'dark' ? 'vs-dark' : 'vs'
@@ -141,6 +142,13 @@ export default function App() {
             Preview
           </button>
         </div>
+        <button
+          className={`code-toggle ${showEditor ? 'active' : ''}`}
+          onClick={() => setShowEditor(e => !e)}
+          title="Toggle editor panel"
+        >
+          &lt;/&gt;
+        </button>
         <div className="seg-toggle theme-toggle">
           {(['light', 'system', 'dark'] as const).map((t) => (
             <button key={t} className={theme === t ? 'active' : ''} onClick={() => setTheme(t)}>
@@ -150,83 +158,99 @@ export default function App() {
         </div>
       </header>
 
-      <div className="panels">
-        {(view === 'split' || view === 'builder') && (
-          <div className="panel">
-            <div className="panel-label">Builder</div>
-            <TemplateBuilder
-              template={template}
-              onChange={setTemplate}
-              registry={registry}
-              sampleData={data}
-              onUndo={undo}
-              onRedo={redo}
-            />
-          </div>
-        )}
-        {(view === 'split' || view === 'preview') && (
-          <div className="panel">
-            <div className="panel-label">Preview</div>
-            <div className="preview-card">
-              <PageRenderer template={template} data={data} registry={registry} />
+      <div className="app-body">
+        <div className="panels">
+          {(view === 'split' || view === 'builder') && (
+            <div className="panel">
+              <div className="panel-label">Builder</div>
+              <TemplateBuilder
+                template={template}
+                onChange={setTemplate}
+                registry={registry}
+                sampleData={data}
+                onUndo={undo}
+                onRedo={redo}
+              />
             </div>
-          </div>
+          )}
+          {(view === 'split' || view === 'preview') && (
+            <div className="panel">
+              <div className="panel-label">Preview</div>
+              <div className="preview-card">
+                <PageRenderer template={template} data={data} registry={registry} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {showEditor && (
+          <>
+            <div className="divider">
+              <div className="divider-dots" />
+            </div>
+            <div className="editor-panel">
+              <div className="editor-panel-toolbar">
+                <div className="seg-toggle">
+                  <button
+                    className={editorTab === 'data' ? 'active' : ''}
+                    onClick={() => setEditorTab('data')}
+                  >
+                    Data
+                  </button>
+                  <button
+                    className={editorTab === 'template' ? 'active' : ''}
+                    onClick={() => setEditorTab('template')}
+                  >
+                    Template
+                  </button>
+                </div>
+                <FormatSwitch value={format} onChange={setFormat} />
+              </div>
+              {editorTab === 'data' && dataError && (
+                <div className="editor-error">{dataError}</div>
+              )}
+              <div className="editor-panel-body">
+                {editorTab === 'data' ? (
+                  <Editor
+                    key={`data-${format}`}
+                    height="100%"
+                    theme={monacoTheme}
+                    defaultLanguage={format === 'yaml' ? 'yaml' : 'json'}
+                    defaultValue={serialize(data, format)}
+                    onChange={handleDataChange}
+                    options={{
+                      minimap: { enabled: false },
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: 13,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      padding: { top: 12 },
+                    }}
+                  />
+                ) : (
+                  <Editor
+                    height="100%"
+                    theme={monacoTheme}
+                    language={format === 'yaml' ? 'yaml' : 'json'}
+                    value={serialize(template, format)}
+                    options={{
+                      readOnly: true,
+                      minimap: { enabled: false },
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: 13,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      padding: { top: 12 },
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          </>
         )}
       </div>
-
-      <details className="editor-toggle">
-        <summary>Data</summary>
-        <div className="editor-body">
-          <div className="editor-toolbar">
-            <span className="editor-badge">editable</span>
-            <FormatSwitch value={dataFormat} onChange={setDataFormat} />
-          </div>
-          {dataError && <div className="editor-error">{dataError}</div>}
-          <Editor
-            key={`data-${dataFormat}`}
-            height="400px"
-            theme={monacoTheme}
-            defaultLanguage={dataFormat === 'yaml' ? 'yaml' : 'json'}
-            defaultValue={serialize(data, dataFormat)}
-            onChange={handleDataChange}
-            options={{
-              minimap: { enabled: false },
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 13,
-              lineNumbers: 'on',
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-              padding: { top: 12 },
-            }}
-          />
-        </div>
-      </details>
-
-      <details className="editor-toggle">
-        <summary>Template</summary>
-        <div className="editor-body">
-          <div className="editor-toolbar">
-            <span className="editor-badge">read-only</span>
-            <FormatSwitch value={templateFormat} onChange={setTemplateFormat} />
-          </div>
-          <Editor
-            height="400px"
-            theme={monacoTheme}
-            language={templateFormat === 'yaml' ? 'yaml' : 'json'}
-            value={serialize(template, templateFormat)}
-            options={{
-              readOnly: true,
-              minimap: { enabled: false },
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 13,
-              lineNumbers: 'on',
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-              padding: { top: 12 },
-            }}
-          />
-        </div>
-      </details>
     </div>
   )
 }
